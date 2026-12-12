@@ -20,6 +20,8 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check app tests
       - run: pytest -v
+        env:
+          AUTH_SECRET: ci-test-secret-key
 
   frontend:
     runs-on: ubuntu-latest

@@ -6,7 +6,12 @@ import {
   UserProfile,
 } from "@/types/analyst";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE =
+  typeof window === "undefined"
+    ? process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+    : process.env.NEXT_PUBLIC_VERCEL_ENV
+      ? ""
+      : process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 const TOKEN_KEY = "strata_access_token";
 const LLM_CONFIG_KEY = "strata_llm_config";
 

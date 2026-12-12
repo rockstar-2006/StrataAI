@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -22,12 +23,16 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = ""
     GROQ_API_KEY: str = ""
 
-    # Persistence & Cache (defaults to local SQLite; overridden to Postgres in docker-compose.yml)
-    DATABASE_URL: str = "sqlite+aiosqlite:///./local_analyst.db"
+    # Persistence & Cache (defaults to local SQLite; overridden to Postgres in docker-compose.yml / Vercel)
+    DATABASE_URL: str = (
+        "sqlite+aiosqlite:////tmp/local_analyst.db"
+        if os.getenv("VERCEL")
+        else "sqlite+aiosqlite:///./local_analyst.db"
+    )
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # Storage & Execution Guardrails
-    DATA_DIR: Path = Path("./data/sessions")
+    DATA_DIR: Path = Path("/tmp/sessions") if os.getenv("VERCEL") else Path("./data/sessions")
     MAX_UPLOAD_SIZE_MB: int = 50
     QUERY_TIMEOUT_SECONDS: int = 10
     MAX_QUERY_ROWS: int = 500
