@@ -1,0 +1,37 @@
+order_id,order_date,region,category,units_sold,revenue,discount_pct
+RS-2001,2025-07-08,North America,Software,18,12400.00,5%
+RS-2002,2025-07-21,Europe,Hardware,12,7800.00,0%
+RS-2003,2025-08-05,North America,Software,20,13600.00,5%
+RS-2004,2025-08-19,Asia-Pacific,Services,15,6900.00,0%
+RS-2005,2025-09-04,Europe,Software,22,14900.00,4%
+RS-2006,2025-09-18,North America,Hardware,14,9100.00,0%
+RS-2007,2025-10-06,Asia-Pacific,Software,25,16800.00,5%
+RS-2008,2025-10-22,Latin America,Hardware,9,4200.00,2%
+RS-2009,2025-11-10,North America,Software,28,18900.00,5%
+RS-2010,2025-11-28,Europe,Services,19,8750.00,0%
+RS-2011,2025-12-09,Asia-Pacific,Software,31,21400.00,6%
+RS-2012,2025-12-20,North America,Hardware,21,13200.00,3%
+RS-2013,2026-01-07,North America,Software,24,16200.00,5%
+RS-2014,2026-01-19,Europe,Hardware,16,10400.00,0%
+RS-2015,2026-02-04,Asia-Pacific,Software,29,19800.00,4%
+RS-2016,2026-02-21,Latin America,Services,11,5100.00,0%
+RS-2017,2026-03-08,North America,Software,33,22500.00,5%
+RS-2018,2026-03-24,Europe,Services,20,9400.00,2%
+RS-2019,2026-04-06,Asia-Pacific,Software,35,24100.00,5%
+RS-2020,2026-04-17,North America,Hardware,23,14950.00,0%
+RS-2021,2026-05-09,Europe,Software,36,24800.00,4%
+RS-2022,2026-05-23,Asia-Pacific,Services,22,10200.00,0%
+RS-2023,2026-06-11,North America,Software,180,98500.00,35%
+RS-2024,2026-06-25,Latin America,Hardware,14,6800.00,2%
+RS-2025,2026-07-07,Asia-Pacific,Software,38,26200.00,5%
+RS-2026,2026-07-20,Europe,Hardware,24,15600.00,0%
+RS-2027,2026-08-08,North America,Software,40,27500.00,5%
+RS-2028,2026-08-22,Asia-Pacific,Services,26,12100.00,0%
+RS-2029,2026-09-05,Europe,Software,42,28900.00,4%
+RS-2030,2026-09-18,North America,Hardware,27,17550.00,0%
+RS-2031,2026-10-09,Asia-Pacific,Software,44,30400.00,5%
+RS-2032,2026-10-24,Latin America,Services,16,7400.00,0%
+RS-2033,2026-11-06,North America,Software,46,31800.00,5%
+RS-2034,2026-11-21,Europe,Hardware,29,18850.00,0%
+RS-2035,2026-12-03,Asia-Pacific,Software,48,33200.00,5%
+RS-2036,2026-12-11,North America,Services,30,14100.00,0%

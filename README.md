@@ -17,15 +17,31 @@ Instead of stuffing raw CSV rows into an LLM prompt, the backend normalizes each
 - **Executive & Prescriptive Insights:** Responses include an Executive Summary, Key Insights, and **Recommended Actions** grounded in the actual query numbers, alongside step-by-step reasoning traces in the **Analysis Inspector**.
 - **Interactive Charts:** Auto-generates **Bar, Line, Donut/Pie, Scatter, and Histogram** charts inline in chat and in the inspector, with 1-click chart-type switching.
 - **SQL & Pandas Generation + Live Sandbox:** Generates DuckDB SQL and Pandas equivalents and includes an editable **DuckDB Live Code Sandbox** (`Run SQL`) to tweak and re-run queries directly against your uploaded tables.
-- **Statistical Anomaly Detection:** Flags univariate and multivariate outliers and highlights offending rows/cells in an Excel-style **Anomaly Sheet** alongside a comparison chart.
+- **Statistical Anomaly Detection:** Flags univariate and multivariate outliers across all numeric columns on a record (`flagged_columns`), tags which detection method(s) triggered each row (`Modified Z-Score`, `IQR 1.5x`, `IsolationForest`), classifies findings as unusual observations requiring investigation, and highlights offending rows/cells in an Excel-style **Anomaly Sheet** alongside a comparison chart.
 
 ### Production & Platform Features
+- **Deterministic Metric Grounding:** Pre-computes exact column sums, averages, shares (%), period-over-period % changes, and peak-vs-average ratios in Python before LLM synthesis so narrative numbers always match query results.
+- **Large CSV Upload Support:** Files ≤ 4 MB use the same-origin `/api` proxy, while larger CSVs (> 4 MB, up to 50 MB) upload directly to the FastAPI backend.
 - **Multi-Table Joins & External DB Import:** Automatically detects join keys across related tables (for example `orders.csv`, `customers.csv`, `products.csv`) and supports importing tables from read-only PostgreSQL/SQLite connections.
 - **Executive Dashboard:** Auto-generates KPI cards, summary insights, and multi-table revenue/trend charts.
 - **Baseline Forecasting:** 3-month linear trend projection with 95% confidence bounds.
 - **Self-Healing LangGraph Agent:** Routes each question by intent (`ANALYTICAL_SQL`, `PANDAS_STATS`, `ANOMALY_DETECTION`, `FORECASTING`, `CONVERSATIONAL`) and automatically feeds DuckDB/Python errors back for query repair (up to 2 retries).
 - **Google OAuth2 + Credit Metering:** Sign in with Google (automatically creates an account on first login) or email/password, enforced via JWT authentication with per-user session ownership and **250 initial free credits**.
 - **Same-Origin Proxy, Caching & Export:** Next.js `/api/[...path]` proxy avoids cross-origin cookie/browser issues, Upstash Redis caches repeated analytical queries (with graceful fallback when offline), and sessions export to Markdown or CSV.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | Next.js 15 (App Router), React, TypeScript, Tailwind CSS, Plotly.js |
+| **Backend API** | FastAPI, Uvicorn, Pydantic v2, `structlog` |
+| **AI & Orchestration** | LangGraph, LangChain (Groq `openai/gpt-oss-120b` default, OpenAI, Gemini, Anthropic) |
+| **Query & Analytics** | DuckDB, `sqlglot` AST Guard, Pandas, NumPy, PyArrow/Parquet, `scikit-learn` |
+| **Database & Cache** | PostgreSQL (Supabase Session Pooler) / SQLite (`aiosqlite`), Redis TLS (Upstash) |
+| **Auth & Security** | Google OAuth2, JWT (`HS256`), PBKDF2/bcrypt password hashing, sandboxed Python runner |
+| **Deployment** | Vercel (Frontend), Render + Docker (Backend), GitHub Actions keep-alive |
 
 ---
 
@@ -134,15 +150,19 @@ If you want to host your own fork in production:
 
 ---
 
-## Sample Dataset (`datasets/`)
+## Sample Datasets (`datasets/`)
 
-Upload `datasets/orders.csv`, `datasets/customers.csv`, and `datasets/products.csv` together to test:
+### Multi-Table Relational Dataset (`orders.csv`, `customers.csv`, `products.csv`)
+Upload all three files together to test:
 - *"Which region generated the highest revenue?"* (multi-table join across `orders` and `customers`)
 - *"Show monthly sales trends."* (time-series aggregation + spline chart)
 - *"Which products are underperforming?"* (multi-table join across `orders` and `products`)
 - *"What are the top five customers?"* (ranking & aggregation)
 - *"Generate SQL for this analysis."* (AST-validated DuckDB SQL + live sandbox execution)
-- *"Detect anomalies in the dataset."* (flags `ORD-1018` univariate quantity spike, `ORD-1026` multivariate quantity/discount outlier, and `PROD-102` unit cost)
+- *"Detect anomalies in the dataset."* (flags `ORD-1018`, `ORD-1026`, `ORD-1015`, and `PROD-102` across `quantity`, `discount_pct`, and `unit_cost` with exact detection methods)
+
+### Standalone 18-Month Forecast Dataset (`retail_sales_forecast.csv`)
+Upload `datasets/retail_sales_forecast.csv` on its own to test single-file forecasting (`2025-07` to `2026-12`), regional breakdowns, and anomaly detection (`RS-2023`).
 
 ---
 
