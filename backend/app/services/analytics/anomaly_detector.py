@@ -5,7 +5,7 @@ import pandas as pd
 from sklearn.ensemble import IsolationForest
 
 
-def detect_anomalies(parquet_path: str, table_name: str, top_k: int = 10) -> dict[str, Any]:
+def detect_anomalies(parquet_path: str, table_name: str, top_k: int = 25) -> dict[str, Any]:
     """Run deterministic univariate (Modified Z-score + IQR) and multivariate (IsolationForest) anomaly detection."""
     df = pd.read_parquet(parquet_path)
     if df.empty:
@@ -108,13 +108,30 @@ def detect_anomalies(parquet_path: str, table_name: str, top_k: int = 10) -> dic
         driver_med = round(float(medians[driver_col]), 2)
         driver_val = row_dict.get(driver_col)
 
+        flagged_columns: list[dict[str, Any]] = []
+        for col in numeric_cols:
+            col_z = round(float(z_scores.loc[idx, col]), 2)
+            col_iqr_flag = bool(iqr_matrix.loc[idx, col])
+            if abs(col_z) >= 3.5 or col_iqr_flag:
+                flagged_columns.append(
+                    {
+                        "column": col,
+                        "value": row_dict.get(col),
+                        "median": round(float(medians[col]), 4),
+                        "modified_z_score": col_z,
+                        "iqr_outlier": col_iqr_flag,
+                    }
+                )
+
         method_tags = []
-        if abs(driver_z) >= 3.5:
-            method_tags.append(f"Modified Z-Score={driver_z}σ")
-        if bool(iqr_any.loc[idx]):
-            method_tags.append("IQR Outlier (1.5×IQR)")
+        z_cols = [fc["column"] for fc in flagged_columns if abs(fc["modified_z_score"]) >= 3.5]
+        iqr_cols = [fc["column"] for fc in flagged_columns if fc["iqr_outlier"]]
+        if z_cols:
+            method_tags.append(f"Modified Z-Score ({', '.join(z_cols)})")
+        if iqr_cols:
+            method_tags.append(f"IQR 1.5x ({', '.join(iqr_cols)})")
         if iso_flags[df.index.get_loc(idx)]:
-            method_tags.append("IsolationForest Multivariate Outlier")
+            method_tags.append("IsolationForest (Multivariate)")
 
         flagged_records.append(
             {
@@ -123,7 +140,9 @@ def detect_anomalies(parquet_path: str, table_name: str, top_k: int = 10) -> dic
                 "observed_value": driver_val,
                 "column_median": driver_med,
                 "modified_z_score": driver_z,
+                "flagged_columns": flagged_columns,
                 "methods_triggered": method_tags,
+                "classification": "unusual_observation",
                 "record": row_dict,
             }
         )

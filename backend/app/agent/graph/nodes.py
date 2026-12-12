@@ -227,27 +227,103 @@ async def generate_and_run_pandas(state: AgentState) -> AgentState:
         }
 
 
+def _compute_result_metrics(exec_res: dict[str, Any]) -> dict[str, Any]:
+    """Compute exact deterministic summary statistics over execution_result rows so the LLM never does mental math."""
+    rows = exec_res.get("rows") or []
+    cols = exec_res.get("columns") or []
+    if not rows or not cols:
+        return {}
+
+    label_col = next((c for c in cols if not isinstance(rows[0].get(c), (int, float)) or isinstance(rows[0].get(c), bool)), cols[0])
+    numeric_metrics: dict[str, Any] = {}
+
+    for col in cols:
+        vals: list[tuple[Any, float]] = []
+        for r in rows:
+            v = r.get(col)
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                vals.append((r.get(label_col), float(v)))
+        if not vals:
+            continue
+
+        nums = [v for _, v in vals]
+        total = sum(nums)
+        mean_val = total / len(nums)
+        max_label, max_val = max(vals, key=lambda x: x[1])
+        min_label, min_val = min(vals, key=lambda x: x[1])
+
+        metric_entry: dict[str, Any] = {
+            "sum": round(total, 2),
+            "mean": round(mean_val, 2),
+            "min": {"label": min_label, "value": round(min_val, 2)},
+            "max": {"label": max_label, "value": round(max_val, 2)},
+        }
+        if total != 0:
+            metric_entry["max_share_pct"] = round((max_val / total) * 100, 2)
+
+        if len(nums) >= 2:
+            rest = [v for _, v in vals if v != max_val]
+            if len(rest) == len(nums) - 1 and rest:
+                rest_mean = sum(rest) / len(rest)
+                if rest_mean != 0:
+                    metric_entry["max_vs_rest_mean_ratio"] = round(max_val / rest_mean, 2)
+
+        if 2 <= len(vals) <= 24:
+            pct_changes = []
+            for i in range(1, len(vals)):
+                prev_lbl, prev_v = vals[i - 1]
+                curr_lbl, curr_v = vals[i]
+                if prev_v != 0:
+                    pct_changes.append(
+                        {
+                            "from": prev_lbl,
+                            "to": curr_lbl,
+                            "pct_change": round(((curr_v - prev_v) / abs(prev_v)) * 100, 2),
+                        }
+                    )
+            if pct_changes:
+                metric_entry["sequential_pct_changes"] = pct_changes
+
+        numeric_metrics[col] = metric_entry
+
+    return {
+        "returned_row_count": len(rows),
+        "total_rows": exec_res.get("total_rows", len(rows)),
+        "numeric_columns": numeric_metrics,
+    }
+
+
 async def run_anomaly_pipeline(state: AgentState) -> AgentState:
     table_paths = state.get("table_paths", {})
-    reports = [detect_anomalies(parquet_path, table_name, top_k=10) for table_name, parquet_path in table_paths.items()]
+    reports = [detect_anomalies(parquet_path, table_name, top_k=25) for table_name, parquet_path in table_paths.items()]
 
     combined_rows = []
     for rep in reports:
         for rec in rep.get("flagged_records", []):
+            record_data = rec.get("record") or {}
+            record_id = next(
+                (v for k, v in record_data.items() if k.endswith("_id") or k == "id"),
+                rec.get("row_index"),
+            )
+            fc_list = rec.get("flagged_columns") or []
+            flagged_summary = ", ".join(f"{fc['column']}={fc['value']}" for fc in fc_list) or f"{rec['primary_driver']}={rec['observed_value']}"
             combined_rows.append(
                 {
                     "table": rep["table_name"],
+                    "record_id": record_id,
                     "driver_column": rec["primary_driver"],
                     "observed_value": rec["observed_value"],
                     "median": rec["column_median"],
                     "z_score": rec["modified_z_score"],
+                    "flagged_columns": flagged_summary,
+                    "methods": ", ".join(rec.get("methods_triggered") or []),
                 }
             )
 
     return {
         "anomaly_report": {"tables": reports},
         "execution_result": {
-            "columns": ["table", "driver_column", "observed_value", "median", "z_score"],
+            "columns": ["table", "record_id", "driver_column", "observed_value", "median", "z_score", "flagged_columns", "methods"],
             "rows": combined_rows,
             "total_rows": len(combined_rows),
         },
@@ -318,6 +394,9 @@ async def synthesize_response(state: AgentState) -> AgentState:
         payload_parts.append(f"EXECUTION ERROR AFTER RETRIES: {err}")
     if exec_res:
         payload_parts.append(f"EXECUTION RESULT (verified):\n{json.dumps(exec_res, default=str)[:8000]}")
+        computed = _compute_result_metrics(exec_res)
+        if computed:
+            payload_parts.append(f"COMPUTED METRICS (deterministic, exact):\n{json.dumps(computed, default=str)[:4000]}")
     if anomaly_rep:
         payload_parts.append(f"ANOMALY REPORT (verified):\n{json.dumps(anomaly_rep, default=str)[:8000]}")
     if state.get("intent") == "CONVERSATIONAL":
