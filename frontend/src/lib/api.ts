@@ -148,12 +148,20 @@ export async function deleteSession(sessionId: string): Promise<void> {
 export async function uploadDatasets(sessionId: string, files: File[]): Promise<DatasetUploadResponse> {
   const form = new FormData();
   files.forEach((file) => form.append("files", file));
-  const res = await fetch(`${API_BASE}/api/sessions/${sessionId}/datasets`, {
+  const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
+  // Vercel Serverless Functions cap request bodies at 4.5 MB; route larger uploads directly to the backend.
+  const directBackend = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+  const uploadBase = totalBytes > 4 * 1024 * 1024 && directBackend ? directBackend : API_BASE;
+
+  const res = await fetch(`${uploadBase}/api/sessions/${sessionId}/datasets`, {
     method: "POST",
     headers: authHeaders(),
     body: form,
   });
   if (!res.ok) {
+    if (res.status === 413) {
+      throw new Error("File exceeds the 50 MB upload limit.");
+    }
     const err = await res.json().catch(() => ({ detail: "Upload failed." }));
     throw new Error(err.detail || "Upload failed.");
   }
