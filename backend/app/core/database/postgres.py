@@ -32,6 +32,7 @@ AsyncSessionLocal = async_sessionmaker(
 async def init_db() -> None:
     """Create database tables if they do not exist and auto-migrate lightweight columns."""
     from sqlalchemy import text
+
     from app.models.db import dataset, message, session, user  # noqa: F401
 
     async with engine.begin() as conn:

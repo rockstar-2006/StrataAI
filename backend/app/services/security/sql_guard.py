@@ -1,4 +1,5 @@
 import difflib
+
 import sqlglot
 from sqlglot import exp
 
