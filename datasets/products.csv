@@ -1,0 +1,7 @@
+product_id,product_name,category,unit_cost
+PROD-101,CloudSync Pro,Software,120.00
+PROD-102,DataVault Enterprise,Software,250.00
+PROD-103,EdgeRouter X2,Hardware,85.00
+PROD-104,Legacy Modem v1,Hardware,40.00
+PROD-105,InsightPack Addon,Services,30.00
+PROD-106,SecureGateway Mini,Hardware,65.00

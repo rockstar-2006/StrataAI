@@ -1,0 +1,11 @@
+employee_id,department,role,hire_date,tenure_years,salary_usd,performance_score,attrition
+EMP-101,Engineering,Senior Engineer,2021-03-15,5.7,145000,4.6,No
+EMP-102,Engineering,Staff Engineer,2019-07-01,7.4,178000,4.8,No
+EMP-103,Engineering,Junior Engineer,2024-02-10,2.8,92000,3.9,Yes
+EMP-104,Sales,Account Executive,2022-05-20,4.5,112000,4.2,No
+EMP-105,Sales,SDR,2025-01-12,1.9,68000,3.4,Yes
+EMP-106,Marketing,Growth Lead,2021-11-01,5.1,118000,4.4,No
+EMP-107,Operations,Ops Manager,2020-08-19,6.3,105000,4.1,No
+EMP-108,Engineering,Principal Architect,2018-01-09,8.9,495000,4.9,No
+EMP-109,Support,Support Specialist,2024-06-03,2.5,58000,3.7,Yes
+EMP-110,Product,Product Manager,2022-09-14,4.2,138000,4.5,No

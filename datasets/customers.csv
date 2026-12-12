@@ -1,0 +1,9 @@
+customer_id,customer_name,region,segment
+CUST-001,Apex Retail Group,North America,Enterprise
+CUST-002,Nordic Supply Co,Europe,Mid-Market
+CUST-003,Zenith Commerce,Asia-Pacific,Enterprise
+CUST-004,Solstice Ventures,North America,SMB
+CUST-005,Meridian Logistics,Europe,Enterprise
+CUST-006,Kestrel Imports,Asia-Pacific,Mid-Market
+CUST-007,Vanguard Partners,North America,Enterprise
+CUST-008,Cobalt Traders,Latin America,SMB

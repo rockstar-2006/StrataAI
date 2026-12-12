@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #eaf6fa;
+  --panel-bg: rgba(255, 255, 255, 0.72);
+  --panel-border: rgba(255, 255, 255, 0.85);
+  --text-primary: #06303b;
+  --text-muted: #3b6f7e;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-canvas: #061c24;
+  --panel-bg: rgba(11, 40, 52, 0.68);
+  --panel-border: rgba(125, 211, 252, 0.16);
+  --text-primary: #ecfeff;
+  --text-muted: #94a3b8;
+}
+
+html, body {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  overflow-x: hidden;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 12px 30px -14px rgba(0, 70, 90, 0.35);
+}
+
+html.dark .glass-panel {
+  background: rgba(10, 32, 48, 0.34);
+  border-color: rgba(125, 211, 252, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.18),
+    0 12px 32px -12px rgba(0, 0, 0, 0.5);
+}
+
+.chat-panel-glow {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+html.dark .chat-panel-glow {
+  background: rgba(6, 22, 34, 0.22);
+  border-color: rgba(125, 211, 252, 0.22);
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14);
+}
+
+html.dark [class*="text-[#04242e]"],
+html.dark [class*="text-[#06303b]"] {
+  color: #f0f9ff !important;
+}
+
+html.dark [class*="text-[#0b4757]"],
+html.dark [class*="text-[#3b6f7e]"],
+html.dark [class*="text-[#0e7490]"] {
+  color: #bae6fd !important;
+}
+
+html.dark [class*="bg-white/"] {
+  background-color: rgba(12, 42, 62, 0.42) !important;
+}
+
+html.dark [class*="border-white/"] {
+  border-color: rgba(125, 211, 252, 0.24) !important;
+}
+
+html.dark input,
+html.dark textarea {
+  color: #f0f9ff !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: rgba(186, 230, 253, 0.55) !important;
+}
+
+.accent-gradient {
+  background: linear-gradient(135deg, #0b4757 0%, #0e7490 100%);
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(11, 71, 87, 0.05) 25%,
+    rgba(14, 116, 144, 0.14) 50%,
+    rgba(11, 71, 87, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(11, 71, 87, 0.2);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(11, 71, 87, 0.45);
+}

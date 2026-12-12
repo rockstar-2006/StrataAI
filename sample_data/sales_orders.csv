@@ -1,0 +1,13 @@
+order_id,order_date,region,category,customer_name,quantity,revenue,discount_pct
+ORD-2001,2026-01-05,North America,Software,Apex Retail,4,"$2,400.00",5%
+ORD-2002,2026-01-12,Europe,Software,Nordic Supply,3,"$2,700.00",0%
+ORD-2003,2026-02-04,Asia-Pacific,Hardware,Zenith Commerce,5,"$1,250.00",10%
+ORD-2004,2026-02-18,North America,Services,Solstice Ventures,2,"$900.00",0%
+ORD-2005,2026-03-09,Europe,Software,Meridian Logistics,6,"$5,400.00",5%
+ORD-2006,2026-03-22,Latin America,Hardware,Cobalt Traders,1,"$95.00",0%
+ORD-2007,2026-04-11,Asia-Pacific,Software,Kestrel Imports,8,"$7,200.00",5%
+ORD-2008,2026-05-14,North America,Software,Vanguard Partners,7,"$6,300.00",5%
+ORD-2009,2026-06-19,Asia-Pacific,Software,Zenith Commerce,450,"$49,500.00",45%
+ORD-2010,2026-07-08,Europe,Services,Nordic Supply,4,"$1,800.00",0%
+ORD-2011,2026-08-17,North America,Hardware,Solstice Ventures,220,"$110.00",85%
+ORD-2012,2026-09-03,North America,Software,Apex Retail,9,"$8,100.00",5%

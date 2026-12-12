@@ -1,0 +1,60 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "severity": "NIT",
+      "area": "Section 5.1 — AgentState",
+      "issue": "agent_state.py defines an `events: list[dict[str, Any]]` field that is absent from the Section 5.1 state-shape table. Any reader of the design who expects the state shape to be complete will not know this field exists.",
+      "recommendation": "Add an `events` row to the Section 5.1 `AgentState` table, e.g.: `events: list[dict] | None — reserved for LangGraph internal streaming events; not used by node logic`."
+    },
+    {
+      "severity": "NIT",
+      "area": "Section 8 / chat.py step messages",
+      "issue": "The `step_msg` dict in `chat.py` for `anomaly_node` reads `\"Completed Modified Z-Score & IsolationForest scan\"`. IQR — now a full co-equal algorithm — is absent from this user-visible status message, inconsistent with the documented three-algorithm description in Section 9.",
+      "recommendation": "Change the string to: `\"Completed Modified Z-Score, IQR fence & IsolationForest scan\"`."
+    }
+  ],
+  "priorFindingsStatus": [
+    {
+      "finding": 1,
+      "originalSeverity": "HIGH",
+      "summary": "AUTH_SECRET missing from .env.example; hardcoded dev secret ships by default",
+      "status": "CLOSED",
+      "evidence": ".env.example now contains `AUTH_SECRET=your-secret-here-change-in-prod` under the `# JWT Authentication (required in production)` comment. auth.py reads `os.getenv(\"AUTH_SECRET\", \"strata-dev-secret-change-in-prod\")` and Section 16 documents it correctly."
+    },
+    {
+      "finding": 2,
+      "originalSeverity": "HIGH",
+      "summary": "IQR implemented in code but design said Two-Algorithm; design and code mismatched",
+      "status": "CLOSED",
+      "evidence": "Section 9 heading now reads 'Three-Algorithm Anomaly Detection (Modified Z-Score + IQR + IsolationForest)'. Section 3 stack table includes '+ IQR (1.5×IQR fence)'. IQR algorithm description and `methods_triggered` tag `\"IQR Outlier (1.5×IQR)\"` are documented. Code in anomaly_detector.py confirms all three algorithms."
+    },
+    {
+      "finding": 3,
+      "originalSeverity": "MEDIUM",
+      "summary": "heatmap in ChartConfigRequest Literal despite no rendering implementation",
+      "status": "CLOSED",
+      "evidence": "chat_schema.py now reads: `chart_type: Literal[\"bar\", \"line\", \"pie\", \"scatter\", \"box\", \"histogram\"] = \"bar\"`. heatmap has been removed from the Literal. Section 10 continues to state heatmap is not supported."
+    },
+    {
+      "finding": 4,
+      "originalSeverity": "MEDIUM",
+      "summary": "cache_set_json default TTL was 1800 s; design documented 900 s",
+      "status": "CLOSED",
+      "evidence": "cache.py now defines `CACHE_TTL_SECONDS = 900` and `cache_set_json` signature is `async def cache_set_json(key: str, value: Any, ttl_seconds: int = CACHE_TTL_SECONDS) -> None`. Section 7.3 description matches. chat.py still passes `ttl_seconds=900` explicitly, which also matches."
+    }
+  ],
+  "verifiedAssumptions": [
+    "AUTH_SECRET present in .env.example — confirmed",
+    "Three-algorithm anomaly detection (Z-Score + IQR + IsolationForest) in anomaly_detector.py — confirmed",
+    "heatmap removed from ChartConfigRequest Literal in chat_schema.py — confirmed",
+    "CACHE_TTL_SECONDS = 900 constant defined in cache.py and used as default in cache_set_json — confirmed",
+    "chat.py cache_set_json call passes ttl_seconds=900 explicitly — confirmed",
+    "AgentState rows[:50] slice and total_rows semantics in plan_and_execute and generate_and_run_sql — confirmed",
+    "MAX_AGENT_RETRIES=2 guard in route_after_planner and should_retry_sql — confirmed",
+    "heatmap absent from build_plotly_spec branches — confirmed",
+    "Zero-hallucination guard in synthesize_response checks exec_res.get('rows') before LLM call — confirmed"
+  ],
+  "unverifiedOrWrongAssumptions": [],
+  "reviewDoc": "d:\\Bank Assesment\\.agents\\tasks\\ai-data-analyst\\design-review.md"
+}
