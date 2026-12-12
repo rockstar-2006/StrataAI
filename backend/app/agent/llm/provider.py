@@ -27,8 +27,15 @@ def get_llm(temperature: float = 0.0, override: LLMOverride | dict | None = None
     else:
         ov_provider = ov_model = ov_key = None
 
-    provider = (ov_provider or settings.LLM_PROVIDER).lower()
-    model = ov_model or settings.LLM_MODEL
+    provider = (ov_provider or settings.LLM_PROVIDER).strip().lower()
+    model = (ov_model or settings.LLM_MODEL).strip()
+
+    # Auto-route to Groq if a Groq model or gsk_ key is configured while provider defaulted to openai
+    if provider == "openai" and (
+        model.startswith(("llama", "mixtral", "qwen", "gemma", "openai/gpt-oss"))
+        or (not settings.OPENAI_API_KEY and settings.GROQ_API_KEY.startswith("gsk_"))
+    ):
+        provider = "groq"
 
     if provider == "gemini":
         from langchain_google_genai import ChatGoogleGenerativeAI
@@ -53,7 +60,7 @@ def get_llm(temperature: float = 0.0, override: LLMOverride | dict | None = None
         from langchain_openai import ChatOpenAI
 
         return ChatOpenAI(
-            model=model or "llama-3.3-70b-versatile",
+            model=model or "openai/gpt-oss-120b",
             api_key=ov_key or settings.GROQ_API_KEY,
             base_url="https://api.groq.com/openai/v1",
             temperature=temperature,

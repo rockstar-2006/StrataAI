@@ -16,8 +16,8 @@ class Settings(BaseSettings):
     )
 
     # LLM Settings
-    LLM_PROVIDER: Literal["openai", "gemini", "anthropic", "groq"] = "openai"
-    LLM_MODEL: str = "gpt-4o-mini"
+    LLM_PROVIDER: Literal["openai", "gemini", "anthropic", "groq"] = "groq"
+    LLM_MODEL: str = "openai/gpt-oss-120b"
     OPENAI_API_KEY: str = ""
     GEMINI_API_KEY: str = ""
     ANTHROPIC_API_KEY: str = ""
