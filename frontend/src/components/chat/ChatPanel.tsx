@@ -26,7 +26,7 @@ function normalizeMarkdown(text: string): string {
   return text
     .replace(/\\n/g, "\n")
     .replace(
-      /\*{0,2}\s*#{0,3}\s*(Executive Summary|Key Insights)\s*:?\s*\*{0,2}/gi,
+      /\*{0,2}\s*#{0,3}\s*(Executive Summary|Key Insights|Recommended Actions)\s*:?\s*\*{0,2}/gi,
       "\n\n### $1\n\n"
     )
     .replace(/^\s*\*{2}\s*$/gm, "")
@@ -48,6 +48,7 @@ const STARTERS = [
   "Show monthly sales trends.",
   "Which products are underperforming?",
   "Detect anomalies in the dataset.",
+  "Forecast revenue for the next 3 months.",
 ];
 
 export function ChatPanel({

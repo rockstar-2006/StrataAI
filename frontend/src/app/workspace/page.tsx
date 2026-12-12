@@ -198,7 +198,7 @@ function WorkspaceInner() {
   };
 
   const handleSend = async (prompt: string) => {
-    if (!sessionId) return;
+    if (!sessionId || isStreaming) return;
     window.dispatchEvent(new Event("aquarium:gulp"));
     setErrorBanner(null);
     const optimisticUser: ChatMessage = {

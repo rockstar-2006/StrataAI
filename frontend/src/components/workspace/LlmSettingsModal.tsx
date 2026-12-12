@@ -16,7 +16,7 @@ interface LlmSettingsModalProps {
 }
 
 const DEFAULT_MODELS: Record<LlmConfig["provider"], string> = {
-  groq: "llama-3.3-70b-versatile",
+  groq: "openai/gpt-oss-120b",
   openai: "gpt-4o-mini",
   gemini: "gemini-2.5-flash",
   anthropic: "claude-3-5-sonnet-latest",
@@ -24,7 +24,7 @@ const DEFAULT_MODELS: Record<LlmConfig["provider"], string> = {
 
 export function LlmSettingsModal({ open, onClose }: LlmSettingsModalProps) {
   const [provider, setProvider] = useState<LlmConfig["provider"]>("groq");
-  const [model, setModel] = useState("llama-3.3-70b-versatile");
+  const [model, setModel] = useState("openai/gpt-oss-120b");
   const [apiKey, setApiKey] = useState("");
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{

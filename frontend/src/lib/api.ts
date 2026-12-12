@@ -288,6 +288,7 @@ export async function streamChat(
   if (!res.ok || !res.body) {
     const err = await res.json().catch(() => ({ detail: "Streaming request failed." }));
     callbacks.onError(err.detail || "Streaming request failed.");
+    callbacks.onDone();
     return;
   }
 
@@ -317,8 +318,11 @@ export async function streamChat(
       const parsed = JSON.parse(dataStr);
       if (eventType === "status") callbacks.onStatus(parsed.step, parsed.message);
       else if (eventType === "result") callbacks.onResult(parsed);
-      else if (eventType === "error") callbacks.onError(parsed.message);
-      else if (eventType === "done") callbacks.onDone();
+      else if (eventType === "error") {
+        callbacks.onError(parsed.message);
+        callbacks.onDone();
+      } else if (eventType === "done") callbacks.onDone();
     }
   }
+  callbacks.onDone();
 }
