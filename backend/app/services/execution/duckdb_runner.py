@@ -45,7 +45,7 @@ def _execute_sync(
         columns = [desc[0] for desc in cursor.description] if cursor.description else []
         raw_rows = cursor.fetchall()
         rows = [
-            {col: _sanitize_value(val) for col, val in zip(columns, row)}
+            {col: _sanitize_value(val) for col, val in zip(columns, row, strict=True)}
             for row in raw_rows
         ]
         return DuckDBResult(sql=sanitized_sql, columns=columns, rows=rows, row_count=len(rows))

@@ -56,7 +56,7 @@ def generate_forecast(
 
     rows: list[dict[str, Any]] = []
     hist_x, hist_y = [], []
-    for p, val in zip(monthly.index, y):
+    for p, val in zip(monthly.index, y, strict=True):
         p_str = str(p)
         hist_x.append(p_str)
         hist_y.append(round(float(val), 2))
