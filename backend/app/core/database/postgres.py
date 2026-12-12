@@ -12,7 +12,23 @@ class Base(DeclarativeBase):
 
 settings = get_settings()
 
-is_sqlite = settings.DATABASE_URL.startswith("sqlite")
+
+def _normalize_db_url(raw: str) -> str:
+    url = (raw or "").strip().strip('"').strip("'")
+    if not url or url.startswith("<"):
+        return "sqlite+aiosqlite:///./local_analyst.db"
+    if url.startswith("postgres://"):
+        url = "postgresql+asyncpg://" + url[len("postgres://") :]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+asyncpg://" + url[len("postgresql://") :]
+    # asyncpg rejects psycopg-style ?sslmode=... query params
+    if url.startswith("postgresql+asyncpg://") and "sslmode=" in url:
+        url = url.replace("sslmode=require", "ssl=require").replace("&channel_binding=require", "")
+    return url
+
+
+db_url = _normalize_db_url(settings.DATABASE_URL)
+is_sqlite = db_url.startswith("sqlite")
 engine_kwargs = {"echo": False} if is_sqlite else {
     "echo": False,
     "pool_pre_ping": True,
@@ -20,7 +36,7 @@ engine_kwargs = {"echo": False} if is_sqlite else {
     "max_overflow": 20,
 }
 
-engine = create_async_engine(settings.DATABASE_URL, **engine_kwargs)
+engine = create_async_engine(db_url, **engine_kwargs)
 
 AsyncSessionLocal = async_sessionmaker(
     bind=engine,
