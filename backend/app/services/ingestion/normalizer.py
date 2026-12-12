@@ -37,9 +37,13 @@ def sanitize_table_name(filename: str, existing_tables: set[str] | None = None) 
     return candidate
 
 
+def _is_text_series(series: pd.Series) -> bool:
+    return bool(pd.api.types.is_object_dtype(series) or pd.api.types.is_string_dtype(series))
+
+
 def _try_parse_numeric_strings(series: pd.Series) -> tuple[pd.Series, bool]:
     """Convert currency ('$1,200.50') or percentage ('12.5%') string columns into floats."""
-    if series.dtype != object:
+    if not _is_text_series(series):
         return series, False
 
     non_null = series.dropna().astype(str).str.strip()
@@ -76,7 +80,7 @@ def _try_parse_numeric_strings(series: pd.Series) -> tuple[pd.Series, bool]:
 
 def _try_parse_dates(series: pd.Series, col_name: str) -> tuple[pd.Series, bool]:
     """Parse string columns that look like dates into datetime64."""
-    if series.dtype != object:
+    if not _is_text_series(series):
         return series, False
 
     date_hint = any(tok in col_name for tok in ("date", "time", "created", "updated", "month", "day"))
@@ -119,7 +123,7 @@ def normalize_dataframe(df: pd.DataFrame) -> NormalizationReport:
     df.columns = new_cols
 
     for col in df.columns:
-        if df[col].dtype == object:
+        if _is_text_series(df[col]):
             df[col] = df[col].apply(lambda v: v.strip() if isinstance(v, str) else v)
             df[col] = df[col].replace({"": None, "NULL": None, "null": None, "N/A": None, "NA": None})
 

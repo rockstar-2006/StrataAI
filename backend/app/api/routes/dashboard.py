@@ -99,7 +99,7 @@ async def get_executive_dashboard(
         if not c.endswith("_id") and c != "id"
     ]
     cat_cols = [
-        c for c in df.select_dtypes(include=["object", "category"]).columns
+        c for c in df.select_dtypes(include=["object", "string", "category"]).columns
         if 2 <= df[c].nunique(dropna=True) <= 20
     ]
     dt_cols = list(df.select_dtypes(include=["datetime64[ns]", "datetimetz"]).columns)

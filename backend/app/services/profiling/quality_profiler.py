@@ -95,7 +95,7 @@ def profile_dataframe(df: pd.DataFrame, normalization_warnings: list[str] | None
             if not non_null.empty:
                 min_val = _to_json_safe(non_null.min())
                 max_val = _to_json_safe(non_null.max())
-        elif series.dtype == object:
+        elif pd.api.types.is_object_dtype(series) or pd.api.types.is_string_dtype(series):
             non_null_str = series.dropna().astype(str)
             if not non_null_str.empty:
                 stripped = non_null_str.str.strip()
