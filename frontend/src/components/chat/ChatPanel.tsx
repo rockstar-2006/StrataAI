@@ -62,6 +62,8 @@ export function ChatPanel({
   const { messages, datasets, user, openAnalysisFor } = useAnalystStore();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [rated, setRated] = useState<Record<string, "up" | "down">>({});
+  const [editingMsgId, setEditingMsgId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const feedRef = useRef<HTMLDivElement>(null);
 
@@ -234,7 +236,7 @@ export function ChatPanel({
           return (
             <div
               key={msg.id}
-              className={`gsap-msg-item flex items-start gap-3 ${isUser ? "justify-end" : "justify-start"}`}
+              className={`group gsap-msg-item flex items-start gap-3 ${isUser ? "justify-end" : "justify-start"}`}
             >
               {!isUser && (
                 <div className="h-8 w-8 rounded-full accent-gradient flex items-center justify-center text-white shadow-sm shrink-0 mt-0.5">
@@ -242,7 +244,56 @@ export function ChatPanel({
                 </div>
               )}
 
+              {isUser && editingMsgId !== msg.id && (
+                <button
+                  type="button"
+                  aria-label="Edit prompt"
+                  title="Edit & re-run prompt"
+                  onClick={() => {
+                    setEditingMsgId(msg.id);
+                    setEditDraft(msg.content);
+                  }}
+                  className="opacity-0 group-hover:opacity-100 mt-2 h-7 w-7 rounded-full border border-white/50 bg-white/30 backdrop-blur-sm flex items-center justify-center text-[#04242e] hover:bg-white/60 transition shrink-0"
+                >
+                  <Pencil className="h-3 w-3" />
+                </button>
+              )}
+
               <div className={`max-w-[82%] ${isUser ? "items-end" : "items-start"} flex flex-col`}>
+                {isUser && editingMsgId === msg.id ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const next = editDraft.trim();
+                      setEditingMsgId(null);
+                      if (next) onSend(next);
+                    }}
+                    className="rounded-[20px] border border-white/70 bg-white/50 backdrop-blur-md p-3 shadow-md min-w-[260px] sm:min-w-[360px] space-y-2"
+                  >
+                    <textarea
+                      value={editDraft}
+                      onChange={(e) => setEditDraft(e.target.value)}
+                      rows={2}
+                      autoFocus
+                      className="w-full rounded-xl border border-white/60 bg-white/60 px-3 py-2 text-xs text-[#04242e] focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                    />
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setEditingMsgId(null)}
+                        className="rounded-full border border-white/60 bg-white/45 px-3 py-1 text-[11px] font-semibold text-[#04242e]"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="rounded-full accent-gradient px-3.5 py-1 text-[11px] font-semibold text-white shadow-sm hover:brightness-110 transition"
+                      >
+                        Save & Run
+                      </button>
+                    </div>
+                  </form>
+                ) : (
                 <div
                   className={`rounded-[20px] px-4 py-3 text-sm leading-relaxed ${
                     isUser
@@ -339,6 +390,7 @@ export function ChatPanel({
                     </div>
                   )}
                 </div>
+                )}
 
                 {!isUser && (
                   <div className="mt-2 flex items-center gap-1.5 text-[#06303b]">
