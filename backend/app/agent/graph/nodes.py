@@ -65,7 +65,11 @@ class SynthesizerOutput(BaseModel):
 
 def _format_context(state: AgentState) -> str:
     schema_str = json.dumps(state.get("schema_cards", []), indent=2)
-    joins_str = json.dumps(state.get("suggested_joins", []), indent=2)
+    joins_raw = [
+        j.model_dump() if hasattr(j, "model_dump") else j
+        for j in state.get("suggested_joins", [])
+    ]
+    joins_str = json.dumps(joins_raw, indent=2, default=str)
     history_lines = [
         f"{m['role'].upper()}: {m['content'][:300]}"
         for m in state.get("history", [])[-6:]

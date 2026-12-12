@@ -77,7 +77,10 @@ async def stream_chat(
 
     schema_cards = [d.schema_card for d in datasets]
     table_paths = {d.table_name: d.parquet_path for d in datasets}
-    joins = detect_join_keys(schema_cards)
+    joins = [
+        j.model_dump() if hasattr(j, "model_dump") else j
+        for j in detect_join_keys(schema_cards)
+    ]
 
     hist_res = await db.execute(
         select(MessageRecord)
@@ -148,7 +151,16 @@ async def stream_chat(
                     await cache_set_json(cache_key, final_state, ttl_seconds=900)
             except Exception as exc:
                 logger.exception("agent_stream_failed", trace_id=trace_id, error=str(exc))
-                yield _sse_event("error", {"message": f"Analysis failed: {exc}"})
+                err_low = str(exc).lower()
+                if "rate" in err_low or "429" in err_low or "quota" in err_low:
+                    friendly = "AI provider rate limit reached. Please wait a few seconds and try again."
+                elif "api_key" in err_low or "401" in err_low or "auth" in err_low:
+                    friendly = "Invalid or missing LLM API key. Check your Model & API Key settings."
+                elif "timeout" in err_low:
+                    friendly = "The query timed out. Try filtering your dataset or simplifying the question."
+                else:
+                    friendly = "We couldn't complete this analysis due to a temporary processing error. Please try again."
+                yield _sse_event("error", {"message": friendly})
                 return
 
         total_ms = round((time.perf_counter() - t0) * 1000, 1)
