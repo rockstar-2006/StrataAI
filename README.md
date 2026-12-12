@@ -128,8 +128,10 @@ npm run build
 
 ---
 
-## Screenshots & Demo Video
+## Live Demo, Screenshots & Demo Video
 
+- **Live App (Vercel)**: https://vision360ai.vercel.app
+- **Backend API Docs (Render)**: https://strataai-hk0w.onrender.com/docs
 - **Demo Video (10–30s)**: *(Add link to your 10–30 second demo video here)*
 - **Screenshots**: *(Add screenshots of the Landing Page, AI Chat with inline charts, Anomaly Sheet & Chart inspector, and Executive Dashboard here)*
 
