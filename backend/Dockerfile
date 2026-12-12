@@ -34,8 +34,9 @@ COPY --from=builder /install /usr/local
 # Copy application source
 COPY app ./app
 
-# Data directory for session artefacts
-RUN mkdir -p /data/sessions && chown appuser:appuser /data/sessions
+# Data directory for session artefacts & app ownership for non-root user
+RUN mkdir -p /data/sessions && chown -R appuser:appuser /data/sessions /app
+ENV DATA_DIR=/data/sessions
 
 USER appuser
 
