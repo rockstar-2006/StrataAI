@@ -18,7 +18,16 @@ def generate_forecast(
 
     for t_name, p_path in table_paths.items():
         df = pd.read_parquet(p_path)
-        dt_cols = list(df.select_dtypes(include=["datetime64[ns]", "datetimetz"]).columns)
+        dt_cols = [c for c in df.columns if pd.api.types.is_datetime64_any_dtype(df[c])]
+        if not dt_cols:
+            for c in df.columns:
+                if any(tok in c.lower() for tok in ("date", "time", "month")):
+                    parsed = pd.to_datetime(df[c], errors="coerce")
+                    if parsed.notna().mean() >= 0.7:
+                        df[c] = parsed
+                        dt_cols.append(c)
+                        break
+
         num_cols = [
             c for c in df.select_dtypes(include=[np.number]).columns
             if not c.endswith("_id") and c != "id"
@@ -26,11 +35,20 @@ def generate_forecast(
         if dt_cols and num_cols:
             chosen_table = t_name
             chosen_dt = dt_cols[0]
+            chosen_num = None
             if target_hint:
-                matched = [c for c in num_cols if target_hint.lower() in c.lower()]
-                chosen_num = matched[0] if matched else num_cols[0]
-            else:
-                chosen_num = num_cols[0]
+                hint_lower = target_hint.lower()
+                matched = [c for c in num_cols if c.lower() in hint_lower]
+                if not matched:
+                    matched = [
+                        c for c in num_cols
+                        if any(tok in hint_lower for tok in c.lower().split("_") if len(tok) > 2)
+                    ]
+                if matched:
+                    chosen_num = matched[0]
+            if chosen_num is None:
+                priority = [c for c in num_cols if any(k in c.lower() for k in ("revenue", "sales", "amount", "total"))]
+                chosen_num = priority[0] if priority else num_cols[0]
             chosen_df = df
             break
 
