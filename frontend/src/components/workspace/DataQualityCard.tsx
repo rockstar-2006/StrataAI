@@ -38,6 +38,10 @@ export function DataQualityCard({ datasets, joins }: DataQualityCardProps) {
           const qr = ds.quality_report;
           const scoreTone =
             qr.health_score >= 85 ? "emerald" : qr.health_score >= 65 ? "amber" : "rose";
+          const missingPenalty = Math.min(40, Math.floor(qr.missing_cells_pct * 1.2));
+          const dupPenalty = qr.duplicate_rows > 0 ? 10 : 0;
+          const highNullCols = qr.columns.filter((c) => c.null_pct > 20).length;
+          const highNullPenalty = Math.min(20, highNullCols * 5);
 
           return (
             <div key={ds.id} className="glass-panel rounded-3xl p-5">
@@ -65,6 +69,16 @@ export function DataQualityCard({ datasets, joins }: DataQualityCardProps) {
                   <p className="text-[11px] text-[#3b6f7e]">Missing</p>
                   <p className="text-sm font-bold text-[#06303b]">{qr.missing_cells_pct}%</p>
                 </div>
+              </div>
+
+              <div className="mt-3 rounded-2xl bg-white/75 px-3.5 py-2.5 border border-cyan-100/80 text-[11px] text-[#0b4757]">
+                <p className="font-semibold text-[#06303b] mb-1">
+                  Health Formula: 100 − {missingPenalty} (missing) − {dupPenalty} (duplicates) − {highNullPenalty} (sparse cols) ={" "}
+                  <span className="font-bold">{qr.health_score}/100</span>
+                </p>
+                <p className="text-[#3b6f7e]">
+                  min(40, ⌊{qr.missing_cells_pct}% × 1.2⌋) + {qr.duplicate_rows > 0 ? "10 (dup rows)" : "0 (no dups)"} + min(20, {highNullCols} cols &gt;20% null × 5)
+                </p>
               </div>
 
               {qr.warnings.length > 0 && (
